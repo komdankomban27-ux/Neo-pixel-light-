@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060a"><meta name="mobile-web-app-capable" content="yes">
+<title>NeoPixel Controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap">
+<style>
+:root{--bg:#05060a;--card:#0d0f1a;--tx:#e8fff6;--mu:#7d8aa3;--ac:#00ff9d;--ac2:#ff2bd6;--bd:#1f2a44;--ink:#021a10;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e9edf7;--card:#fff;--tx:#10162b;--mu:#586380;--ac:#00a86b;--ac2:#d4189f;--bd:#c4cce2;--ink:#fff}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:linear-gradient(rgba(0,255,157,.04) 1px,transparent 1px) 0 0/100% 4px,radial-gradient(800px 400px at 50% -10%,rgba(255,43,214,.18),transparent 60%),var(--bg);color:var(--tx);font-family:Orbitron,"Segoe UI",system-ui,sans-serif;padding:14px 14px 40px;max-width:520px;margin:auto;min-height:100vh}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:3px;text-transform:uppercase;color:var(--ac);text-shadow:0 0 14px var(--ac)}
+.sub{font-size:11px;color:var(--mu);letter-spacing:2px;margin-bottom:6px}
+.c{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--ac);padding:14px;margin:14px 0;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:0 0 22px rgba(0,255,157,.08)}
+h2{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ac2);margin:0 0 12px;text-shadow:0 0 8px var(--ac2)}
+button{font:inherit;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--bd);background:#141a2c;color:var(--tx);padding:12px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));cursor:pointer;transition:transform .08s}
+button:active{transform:scale(.94)}
+button.p,button.on{background:var(--ac);color:var(--ink);border-color:var(--ac);box-shadow:0 0 16px var(--ac)}
+#cn{width:100%;padding:14px;font-size:14px}
+#st{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu);margin-top:10px}
+#st::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b}#st.ok::before{background:var(--ac);box-shadow:0 0 12px var(--ac)}
+.pw{display:flex;gap:10px;margin-bottom:14px}.pw button{flex:1;padding:16px}
+#off{background:#ff3b3b;color:#fff;border-color:#ff3b3b;box-shadow:0 0 16px #ff3b3b88}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.g button{font-size:11px;text-align:left}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1}
+input[type=range]{width:100%;accent-color:var(--ac);height:30px}
+#px{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#px div{aspect-ratio:1;border-radius:50%;background:#000;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:11px;color:#8a96b0;cursor:pointer}
+#px div:active{transform:scale(.85)}
+.sw{height:54px;border:2px solid var(--bd);margin-bottom:10px;box-shadow:0 0 18px var(--gl,#0000)}
+.pal{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}.pal i{aspect-ratio:1;border-radius:6px;border:1px solid #0006;cursor:pointer}
+.r{display:flex;align-items:center;gap:8px;font-size:13px}.r b{width:16px}
+input[type=color]{width:100%;height:60px;border:0;padding:0;background:none}
+input[type=text]{width:100%;padding:12px;background:#0003;border:1px solid var(--bd);color:var(--tx);font:inherit;letter-spacing:3px;text-transform:uppercase}
+#sh{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:20}
+#sh.o{display:flex}#sh>div{width:100%;max-width:520px;margin:auto;background:var(--card);border-top:2px solid var(--ac);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+.pv{height:48px;border-radius:14px;margin-bottom:10px;box-shadow:0 0 18px var(--gl);border:1px solid var(--bd)}
+input.gr{-webkit-appearance:none;appearance:none;height:14px;border-radius:7px;margin:8px 0;border:1px solid var(--bd)}
+input.gr::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+input.gr::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ac)}
+.hh{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)!important}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.sw i{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);cursor:pointer}
+.nc{margin-top:6px}.r span{width:16px;font-weight:700;font-size:13px}
+#sh{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}#sh.o{display:flex}
+#sh>div{background:var(--bg);width:100%;max-width:520px;margin:auto auto 0;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;border:1px solid var(--bd)}
+.pw button{margin:0}#hint{font-size:13px;color:var(--mu);margin-bottom:10px}
+:root,:root:not([data-theme="light"]){--bg:#06060f;--card:rgba(14,14,32,.82);--tx:#eaf6ff;--mu:#7f86a8;--ac:#00f0ff;--ac2:#b400ff;--bd:rgba(0,240,255,.3);--gl:rgba(0,240,255,.4);color-scheme:dark}
+body{font-size:14px;background:linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px) 0 0/30px 30px,radial-gradient(600px 380px at 0 -5%,rgba(180,0,255,.35),transparent 65%),radial-gradient(600px 380px at 100% 15%,rgba(0,240,255,.22),transparent 65%),var(--bg)}
+h1,h2,#cn,.pw button,.g button,#gO,#gN{font-family:Orbitron,'Segoe UI',system-ui,sans-serif}
+h1{font-size:24px!important;font-weight:900;letter-spacing:3px;text-transform:uppercase;text-align:center;margin:8px 0 2px;filter:drop-shadow(0 0 12px var(--gl))}
+h1+small,.sub{display:block;text-align:center;color:var(--mu);font-size:11px;letter-spacing:4px;margin-bottom:6px}
+.c{border-radius:4px;border:1px solid var(--bd);background:var(--card);box-shadow:inset 0 0 28px rgba(0,240,255,.07),0 0 18px rgba(180,0,255,.12);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+h2{color:var(--ac);text-shadow:0 0 10px var(--gl);font-size:12px;display:flex;justify-content:space-between}h2::before{content:"▸";margin-right:6px}h2 b{margin-left:auto;color:#fff}
+button{text-transform:uppercase;letter-spacing:1px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--bd);color:var(--tx)}
+button.p,button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;text-shadow:0 1px 6px rgba(0,0,0,.6);box-shadow:0 0 18px var(--gl)}
+#cn{animation:pl 2s infinite}#off{background:linear-gradient(135deg,#ff2b4a,#ff7a00);box-shadow:0 0 18px rgba(255,43,74,.55)}
+.g{grid-template-columns:repeat(2,1fr)}.g button{display:flex;align-items:center;gap:10px;text-align:left;font-size:11px;padding:12px 10px;text-transform:none;letter-spacing:.3px}.g button b{font-size:22px;filter:drop-shadow(0 0 6px var(--gl))}.g button.on{animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{box-shadow:0 0 8px var(--gl)}50%{box-shadow:0 0 24px var(--ac)}}
+#pv30{display:flex;gap:3px;margin:4px 0}#pv30 span{flex:1;height:16px;border-radius:4px;background:#14142a;border:1px solid var(--bd);transition:background .15s,box-shadow .15s}
+#px div{background:#10101f;color:#7f86a8}#sh>div{border-top:2px solid var(--ac);box-shadow:0 -10px 40px var(--gl)}
+#dl button{width:100%;margin:6px 0 0;text-transform:none}#off.isOn{background:linear-gradient(135deg,#00e676,#00b0ff);box-shadow:0 0 18px rgba(0,230,118,.55)}#sp{position:fixed;inset:0;z-index:50;background:radial-gradient(500px 400px at 50% 40%,#1a0b3a,#05050d);display:flex;align-items:center;justify-content:center;transition:opacity .7s}#sp.gone{opacity:0;pointer-events:none}
+.spb{text-align:center;width:min(86vw,360px)}#spl{display:flex;gap:3px;margin-bottom:30px}#spl span{flex:1;height:10px;border-radius:3px;opacity:.12;animation:sp 1.8s ease-in-out infinite}
+@keyframes sp{0%,100%{opacity:.12;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(2);box-shadow:0 0 14px currentColor}}
+.spt{font:900 38px Orbitron,system-ui,sans-serif;letter-spacing:6px;background:linear-gradient(90deg,#00f0ff,#b400ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(0,240,255,.7));animation:fl 1.4s steps(1) both}
+@keyframes fl{0%,16%,24%,58%{opacity:.15}20%,62%,100%{opacity:1}}
+.sps{font:500 11px Orbitron,system-ui,sans-serif;letter-spacing:6px;color:#9aa;margin:10px 0 26px;animation:fi 1s 1s both}@keyframes fi{from{opacity:0}to{opacity:1}}
+.spbar{height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}.spbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f0ff,#ff2bd6);box-shadow:0 0 10px #00f0ff;animation:pb 3s linear forwards}@keyframes pb{to{width:100%}}
+.sph{font-size:11px;color:#667;margin-top:14px}
+#sc button{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85);border:0;font-weight:700;min-height:52px;justify-content:center;text-align:center;font-size:12px}
+</style></head>
+<body>
+<h1>⚡ NeoPixel</h1><small class="sub">LED CONTROL DECK</small>
+<div class="c"><h2>Live Strip <b>30 LED</b></h2><div id="pv30"></div></div>
+<div class="c"><button class="p" id="cn">Connect (Bluetooth)</button><span id="st">Connect aayilla</span><div id="dl"></div></div>
+<div class="c"><h2>Power &amp; Brightness <b id="bv">39%</b></h2><div class="pw"><button id="off" onclick="togglePower()">⏻ OFF</button><button class="p" onclick="doMode('NEXT')">Next ⏭</button></div><input type="range" id="br" min="0" max="255" value="100"></div>
+<div class="c"><h2>Modes</h2><div><button id="gO" class="on">OLD</button><button id="gN">NEW</button></div><div class="g" id="md" style="margin-top:8px"></div></div>
+<div class="c"><h2>Full Strip Colour · 16.7M colours</h2><div id="fp"></div></div>
+<div class="c"><h2>Scenes · Gradients</h2><div class="g" id="sc"></div></div>
+<div class="c"><h2>Special Pixel Mode</h2><div id="hint">ഏതെങ്കിലും LED-ൽ tap ചെയ്യൂ — അതിന്റെ colour settings തുറക്കും</div><div id="px"></div></div>
+<div class="c"><h2>Settings</h2><button id="gm" class="on" style="width:100%;margin:0">Colour fix: ON</button><div style="font-size:11px;color:var(--mu);margin-top:6px">Orange / yellow colours LED-il sheriyaayi kaanan (gamma correction)</div></div>
+<div id="sh"><div><h2 id="sht">LED</h2><div id="pp"></div><div class="pw" style="margin-top:12px"><button id="lo">LED off</button><button class="p" id="dn">Done</button></div></div></div>
+<script>
+const SV='6e400001-b5a3-f393-e0a9-e50e24dcca9e',RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+let ch=null,grp='OLD',q=Promise.resolve();
+const $=i=>document.getElementById(i),st=t=>{$('st').textContent=t;$('st').className=t.startsWith('Connected:')?'ok':''};
+const thr=f=>{let t,a;return(...x)=>{a=x;if(!t)t=setTimeout(()=>{t=0;f(...a)},90)}};
+let ble=null;
+function tx(s,quiet){if(gmOn)s=s.replace(/^(ALL,|PIXEL,\d+,)([0-9A-F]{6})$/,(m,p,h)=>p+gcc(h));!quiet&&navigator.vibrate&&navigator.vibrate(12);if(!ch){st('ആദ്യം Connect ചെയ്യൂ');return}
+if(ble){q=q.then(()=>ble.writeValueWithoutResponse(new TextEncoder().encode(s+'\n'))).catch(e=>st('Error: '+e.message))}
+else bluetoothSerial.write(s+'\n',()=>{},()=>{ch=null;st('Disconnected')})}
+async function webConnect(){try{if(!navigator.bluetooth){st('Web preview: APK-ൽ connect ചെയ്യാം');return}
+const d=await navigator.bluetooth.requestDevice({filters:[{services:[SV]}]});d.addEventListener('gattserverdisconnected',()=>{ch=null;ble=null;st('Disconnected')});
+const s=await (await d.gatt.connect()).getPrimaryService(SV);ble=await s.getCharacteristic(RX);ch=1;st('Connected: '+d.name)}catch(e){st('Error: '+e.message)}}
+function pick(){bluetoothSerial.list(ds=>{const b=$('dl');b.innerHTML='';if(!ds.length)b.textContent='Phone Settings → Bluetooth-ൽ ആദ്യം ESP32 pair ചെയ്യൂ';
+ds.forEach(d=>{const x=document.createElement('button');x.textContent=d.name+' ('+d.address+')';x.onclick=()=>{b.innerHTML='';st('Connecting...');
+bluetoothSerial.connect(d.address,()=>{ch=1;st('Connected: '+d.name)},()=>{ch=null;st('Disconnected')})};b.appendChild(x)})},e=>st('Error: '+e))}
+$('cn').onclick=async()=>{if(!window.bluetoothSerial){await webConnect();return}
+const go=()=>bluetoothSerial.isEnabled(pick,()=>bluetoothSerial.enable(pick,()=>st('Bluetooth ON ചെയ്യൂ')));
+const PM=window.cordova&&cordova.plugins&&cordova.plugins.permissions;
+PM?PM.requestPermissions(['android.permission.BLUETOOTH_CONNECT','android.permission.BLUETOOTH_SCAN','android.permission.ACCESS_FINE_LOCATION'],go,go):go()};
+const ics={OLD:['⏻','🌈','🏃','🎤','🔴','🎨','🎧','↔️','🧩','☄️','🐍'],NEW:['⏻','🔵','🌊','🌌','✨','🔥','🐬','⭐','🔍','📺','💥']};
+const names={OLD:['Off','Slow Rainbow','Color Chase','Sound Reactive','Red','Slow Color Change','DJ Flash','Center→Ends','Multi Sections','Meteor Rain','Snake Game'],
+NEW:['Off','Solid Blue','Blue-Purple Wave','Aurora Flow','Star Shower','Digital Fire','Ocean Wave','Twinkle','Scanner Wave','Digital Glitch','Center Expansion']};
+function modes(){$('md').innerHTML='';names[grp].forEach((n,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+ics[grp][i]+'</b><span>'+n+'</span>';
+b.onclick=()=>{doMode(grp+','+i);document.querySelectorAll('#md button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};$('md').appendChild(b)});
+$('gO').className=grp=='OLD'?'on':'';$('gN').className=grp=='NEW'?'on':''}
+$('gO').onclick=()=>{grp='OLD';modes()};$('gN').onclick=()=>{grp='NEW';modes()};modes();
+const sb=thr(v=>tx('BRIGHT,'+v));$('br').oninput=e=>{$('bv').textContent=Math.round(e.target.value/2.55)+'%';sb(e.target.value)};
+/* ---- full-range colour picker (24-bit, 16.7M colours) ---- */
+const h2=n=>n.toString(16).padStart(2,'0').toUpperCase();
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5),f(3),f(1)].map(x=>Math.round(x*255))}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const m=Math.max(r,g,b),d=m-Math.min(r,g,b);let h=0;
+if(d){h=m==r?((g-b)/d+6)%6:m==g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,m?d/m:0,m]}
+const PRE=['FF0000','FF7A00','FFD400','00FF40','00E5FF','0066FF','8B00FF','FF00C8','FFFFFF','FFB46B'];
+function mk(el,cb){let H=0,S=1,V=1,R=255,G=0,B=0;
+const sl=[['H',360,'h','hh'],['S',100,'s',''],['V',100,'v',''],['R',255,'r',''],['G',255,'g',''],['B',255,'b','']];
+el.innerHTML='<div class="pv"></div><input type="color" class="nc" data-k="nc">'+sl.map(a=>`<div class="r"><span>${a[0]}</span><input type="range" class="gr ${a[3]}" data-k="${a[2]}" max="${a[1]}"></div>`).join('')+
+'<input type="text" data-k="hx" maxlength="6" placeholder="HEX (RRGGBB)" style="margin-top:6px"><div class="sw">'+PRE.map(c=>`<i data-k="sw" data-c="${c}" style="background:#${c}"></i>`).join('')+'</div>';
+const g=k=>el.querySelector(`[data-k="${k}"]`);
+function paint(skip){const x=h2(R)+h2(G)+h2(B);el.querySelector('.pv').style.background='#'+x;g('nc').value='#'+x.toLowerCase();if(skip!='hx')g('hx').value=x;
+g('h').value=H;g('s').value=S*100;g('v').value=V*100;g('r').value=R;g('g').value=G;g('b').value=B;
+g('s').style.background=`linear-gradient(90deg,#fff,hsl(${H},100%,50%))`;g('v').style.background=`linear-gradient(90deg,#000,hsl(${H},100%,50%))`}
+function fromHex(x){R=parseInt(x.substr(0,2),16);G=parseInt(x.substr(2,2),16);B=parseInt(x.substr(4,2),16);[H,S,V]=rgb2hsv(R,G,B)}
+function ev(e){const t=e.target,k=t.dataset.k;if(!k)return;const x=+t.value;
+if(k=='sw'){if(e.type!='click')return;fromHex(t.dataset.c)}
+else if(e.type=='click')return;
+else if(k=='h')H=x;else if(k=='s')S=x/100;else if(k=='v')V=x/100;
+else if(k=='r'||k=='g'||k=='b'){({r:()=>R=x,g:()=>G=x,b:()=>B=x})[k]();[H,S,V]=rgb2hsv(R,G,B)}
+else if(k=='nc')fromHex(t.value.slice(1));
+else if(k=='hx'){const v=t.value.replace(/[^0-9a-fA-F]/g,'');t.value=v;if(v.length!=6)return;fromHex(v)}
+if('hsv'.includes(k)&&k.length==1)[R,G,B]=hsv2rgb(H,S,V);
+paint(k);cb(h2(R)+h2(G)+h2(B))}
+el.oninput=ev;el.onclick=ev;paint();
+return{set(x){fromHex(x);paint()}}}
+/* ---- power state (ON/OFF) ---- */
+let isOn=false,pxActive=false,last={t:'mode',c:'OLD,1'};
+function setOn(v){isOn=v;const b=$('off');b.textContent=v?'⏻ ON':'⏻ OFF';b.classList.toggle('isOn',v)}
+function act(l){if(!ch)return;last=l;pxActive=(l.t=='px');setOn(true)}
+function doMode(c){tx(c);if(!ch)return;act({t:'mode',c});if(/,0$/.test(c))setOn(false)}
+function togglePower(){if(!ch){tx('OFF');return}
+if(isOn){tx('OFF');for(let i=0;i<30;i++)pv(i,'000000');pxActive=false;setOn(false);return}
+if(last.t=='mode')tx(last.c);
+else if(last.t=='all'){tx('ALL,'+last.c);for(let i=0;i<30;i++)pv(i,last.c)}
+else{tx('ALL,000000');cols.forEach((c,i)=>{if(c!='000000'){tx('PIXEL,'+i+','+c);pv(i,c)}});pxActive=true}
+setOn(true)}
+/* ---- pixels ---- */
+const cols=Array(30).fill('000000'),dots=[];let sel=0;const P=[];for(let i=0;i<30;i++){const s=document.createElement('span');P.push(s);$('pv30').appendChild(s)}
+function pv(i,c){const p=P[i];p.style.background=c=='000000'?'#14142a':'#'+c;p.style.boxShadow=c=='000000'?'none':'0 0 10px #'+c}
+function dot(i,c){cols[i]=c;const d=dots[i];pv(i,c);d.style.background='#'+c;d.style.boxShadow=c=='000000'?'none':'0 0 12px #'+c;d.style.color=c=='000000'?'#888':'#fff'}
+const sendAll=thr(c=>tx('ALL,'+c)),sendPx=thr((i,c)=>tx('PIXEL,'+i+','+c));
+mk($('fp'),c=>{sendAll(c);for(let i=0;i<30;i++)pv(i,c);act({t:'all',c})}).set('FF0000');
+const pp=mk($('pp'),c=>{dot(sel,c);sendPx(sel,c);act({t:'px'})});
+function openSh(i){sel=i;$('sht').textContent='LED #'+(i+1)+' — colour settings';
+if(!pxActive){tx('ALL,000000');for(let k=0;k<30;k++)dot(k,'000000');pxActive=true}
+if(cols[i]=='000000'){pp.set('FF0000');dot(i,'FF0000');tx('PIXEL,'+i+',FF0000');act({t:'px'})}else pp.set(cols[i]);$('sh').classList.add('o')}
+for(let i=0;i<30;i++){const d=document.createElement('div');d.textContent=i+1;d.onclick=()=>openSh(i);dots.push(d);$('px').appendChild(d)}
+const SC=[['🌇 Sunset',['FF3B00','FF0080','5B00FF']],['🌊 Ocean',['00F5FF','0066FF','1B00FF']],['💜 Neon',['FF00E6','00FFEA']],['🌿 Forest',['00FF6A','005F2E']],['🔥 Fire',['FFD400','FF3D00','7A0000']],['🍬 Candy',['FF9ECF','A06CFF','6CE5FF']]];
+function grad(s,n){const o=[],k=s.length-1;for(let i=0;i<n;i++){const p=i/(n-1)*k,a=Math.min(Math.floor(p),k-1),f=p-a;let h='';for(let j=0;j<3;j++){const x=parseInt(s[a].substr(j*2,2),16),y=parseInt(s[a+1].substr(j*2,2),16);h+=h2(Math.round(x+(y-x)*f))}o.push(h)}return o}
+SC.forEach(([n,s])=>{const b=document.createElement('button');b.textContent=n;b.style.background='linear-gradient(90deg,#'+s.join(',#')+')';
+b.onclick=()=>{const g=grad(s,30);tx('ALL,000000');g.forEach((c,i)=>{dot(i,c);setTimeout(()=>tx('PIXEL,'+i+','+c,1),25*(i+1))});act({t:'px'})};$('sc').appendChild(b)});
+$('lo').onclick=()=>{dot(sel,'000000');tx('PIXEL,'+sel+',000000');$('sh').classList.remove('o')};
+$('dn').onclick=()=>$('sh').classList.remove('o');
+$('sh').onclick=e=>{if(e.target.id=='sh')$('sh').classList.remove('o')};
+let gmOn=true;try{gmOn=localStorage.getItem('gm')!=='0'}catch(e){}
+const gcc=h=>h.replace(/../g,x=>h2(Math.round(255*Math.pow(parseInt(x,16)/255,2.2))));
+function intro1(){const s=document.createElement('div');s.id='sp';
+s.innerHTML='<div class="spb"><div id="spl"></div><div class="spt">NEOPIXEL</div><div class="sps">LED CONTROL DECK</div><div class="spbar"><i></i></div><div class="sph">tap to skip</div></div>';document.body.appendChild(s);
+const l=s.querySelector('#spl');for(let i=0;i<30;i++){const e=document.createElement('span'),c='hsl('+(i*12)+',100%,55%)';e.style.cssText='background:'+c+';color:'+c+';animation-delay:'+(i*70)+'ms';l.appendChild(e)}
+const hide=()=>{s.classList.add('gone');setTimeout(()=>s.remove(),750)};s.onclick=hide;setTimeout(hide,3200)}
+const gtx=()=>{$('gm').textContent='Colour fix: '+(gmOn?'ON':'OFF');$('gm').classList.toggle('on',gmOn)};
+$('gm').onclick=()=>{gmOn=!gmOn;try{localStorage.setItem('gm',gmOn?1:0)}catch(e){}gtx()};
+gtx();intro1();
+</script></body></html>
